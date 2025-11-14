@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nhận Dạng Biển Số Xe</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="{{ url_for('static', filename='css/style.css') }}"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+        <!-- Header -->
+        <div class="col-12">
+          <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+              <a class="navbar-brand" href="#">
+                <i class="fas fa-car"></i> License Plate Recognition
+              </a>
+            </div>
+          </nav>
+        </div>
+      </div>
+
+      <div class="container mt-5">
+        <div class="row justify-content-center">
+          <div class="col-md-8">
+            <div class="card shadow">
+              <div class="card-header text-center bg-primary text-white">
+                <h3>
+                  <i class="fas fa-upload"></i> Tải lên ảnh hoặc video để nhận
+                  dạng biển số
+                </h3>
+              </div>
+              <div class="card-body">
+                <!-- Tabs for Image/Video -->
+                <ul class="nav nav-tabs mb-4" id="uploadTabs" role="tablist">
+                  <li class="nav-item" role="presentation">
+                    <button
+                      class="nav-link active"
+                      id="image-tab"
+                      data-bs-toggle="tab"
+                      data-bs-target="#image-upload"
+                      type="button"
+                      role="tab"
+                    >
+                      <i class="fas fa-image"></i> Tải ảnh
+                    </button>
+                  </li>
+                  <li class="nav-item" role="presentation">
+                    <button
+                      class="nav-link"
+                      id="video-tab"
+                      data-bs-toggle="tab"
+                      data-bs-target="#video-upload"
+                      type="button"
+                      role="tab"
+                    >
+                      <i class="fas fa-video"></i> Tải video
+                    </button>
+                  </li>
+                </ul>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages() %} {% if messages %}
+                {% for message in messages %}
+                <div
+                  class="alert alert-warning alert-dismissible fade show"
+                  role="alert"
+                >
+                  {{ message }}
+                  <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                  ></button>
+                </div>
+                {% endfor %} {% endif %} {% endwith %}
+
+                <!-- Tab Content -->
+                <div class="tab-content" id="uploadTabContent">
+                  <!-- Image Upload Tab -->
+                  <div
+                    class="tab-pane fade show active"
+                    id="image-upload"
+                    role="tabpanel"
+                  >
+                    <!-- Upload form -->
+                    <form
+                      action="{{ url_for('upload_file') }}"
+                      method="post"
+                      enctype="multipart/form-data"
+                    >
+                      <div class="mb-3">
+                        <label for="file" class="form-label">Chọn ảnh:</label>
+                        <div class="input-group">
+                          <input
+                            type="file"
+                            class="form-control"
+                            id="file"
+                            name="file"
+                            accept=".png,.jpg,.jpeg,.gif,.bmp"
+                            required
+                          />
+                          <button class="btn btn-primary" type="submit">
+                            <i class="fas fa-search"></i> Nhận dạng
+                          </button>
+                        </div>
+                        <div class="form-text">
+                          Hỗ trợ: PNG, JPG, JPEG, GIF, BMP (tối đa 16MB)
+                        </div>
+                      </div>
+                    </form>
+
+                    <!-- Drag and drop area for images -->
+                    <div class="upload-area" id="uploadArea">
+                      <div class="upload-content">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p class="mb-2">Kéo và thả ảnh vào đây</p>
+                        <p class="text-muted">hoặc click để chọn file</p>
+                      </div>
+                    </div>
+
+                    <!-- Preview area -->
+                    <div id="previewArea" class="mt-3" style="display: none">
+                      <h5>Xem trước:</h5>
+                      <img
+                        id="previewImage"
+                        class="img-fluid rounded"
+                        alt="Preview"
+                      />
+                    </div>
+                  </div>
+
+                  <!-- Video Upload Tab -->
+                  <div class="tab-pane fade" id="video-upload" role="tabpanel">
+                    <!-- Video Upload form -->
+                    <form
+                      action="{{ url_for('upload_video') }}"
+                      method="post"
+                      enctype="multipart/form-data"
+                    >
+                      <div class="mb-3">
+                        <label for="videoFile" class="form-label"
+                          >Chọn video:</label
+                        >
+                        <div class="input-group">
+                          <input
+                            type="file"
+                            class="form-control"
+                            id="videoFile"
+                            name="file"
+                            accept=".mp4,.avi,.mov,.mkv,.flv,.wmv"
+                            required
+                          />
+                          <button class="btn btn-success" type="submit">
+                            <i class="fas fa-play"></i> Xử lý video
+                          </button>
+                        </div>
+                        <div class="form-text">
+                          Hỗ trợ: MP4, AVI, MOV, MKV, FLV, WMV (tối đa 16MB)
+                        </div>
+                      </div>
+                    </form>
+
+                    <!-- Drag and drop area for videos -->
+                    <div class="upload-area" id="videoUploadArea">
+                      <div class="upload-content">
+                        <i class="fas fa-video"></i>
+                        <p class="mb-2">Kéo và thả video vào đây</p>
+                        <p class="text-muted">hoặc click để chọn file</p>
+                      </div>
+                    </div>
+
+                    <!-- Video Preview area -->
+                    <div
+                      id="videoPreviewArea"
+                      class="mt-3"
+                      style="display: none"
+                    >
+                      <h5>Xem trước:</h5>
+                      <video
+                        id="previewVideo"
+                        class="img-fluid rounded"
+                        controls
+                        style="max-height: 300px"
+                      ></video>
+                    </div>
+
+                    <!-- Video Processing Info -->
+                    <div class="alert alert-info mt-3">
+                      <h6>
+                        <i class="fas fa-info-circle"></i> Lưu ý xử lý video:
+                      </h6>
+                      <ul class="mb-0">
+                        <li>Video sẽ được xử lý frame by frame</li>
+                        <li>Thời gian xử lý phụ thuộc vào độ dài video</li>
+                        <li>Hệ thống sẽ detect biển số trong toàn bộ video</li>
+                        <li>
+                          Kết quả sẽ bao gồm video đã được đánh dấu biển số
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="card mt-4 shadow-sm">
+              <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Hướng dẫn sử dụng</h5>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6">
+                    <h6><i class="fas fa-image"></i> Ảnh:</h6>
+                    <ul class="list-unstyled">
+                      <li>
+                        <i class="fas fa-check text-success"></i> Chọn ảnh chứa
+                        biển số xe rõ nét
+                      </li>
+                      <li>
+                        <i class="fas fa-check text-success"></i> Độ phân giải
+                        ảnh từ 640x480 trở lên
+                      </li>
+                      <li>
+                        <i class="fas fa-check text-success"></i> Biển số không
+                        bị che khuất hoặc mờ
+                      </li>
+                      <li>
+                        <i class="fas fa-check text-success"></i> Ánh sáng đầy
+                        đủ, tránh chụp ngược sáng
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-md-6">
+                    <h6><i class="fas fa-video"></i> Video:</h6>
+                    <ul class="list-unstyled">
+                      <li>
+                        <i class="fas fa-check text-success"></i> Video độ phân
+                        giải từ 720p trở lên
+                      </li>
+                      <li>
+                        <i class="fas fa-check text-success"></i> Biển số rõ nét
+                        trong ít nhất vài frame
+                      </li>
+                      <li>
+                        <i class="fas fa-check text-success"></i> Tránh video
+                        quay quá nhanh hoặc rung lắc
+                      </li>
+                      <li>
+                        <i class="fas fa-check text-success"></i> Thời lượng
+                        ngắn để xử lý nhanh hơn
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // File input handling for images
+      const fileInput = document.getElementById("file");
+      const uploadArea = document.getElementById("uploadArea");
+      const previewArea = document.getElementById("previewArea");
+      const previewImage = document.getElementById("previewImage");
+
+      // Video input handling
+      const videoInput = document.getElementById("videoFile");
+      const videoUploadArea = document.getElementById("videoUploadArea");
+      const videoPreviewArea = document.getElementById("videoPreviewArea");
+      const previewVideo = document.getElementById("previewVideo");
+
+      // Image Upload Area - Click to select file
+      uploadArea.addEventListener("click", () => {
+        fileInput.click();
+      });
+
+      // Video Upload Area - Click to select file
+      videoUploadArea.addEventListener("click", () => {
+        videoInput.click();
+      });
+
+      // Image Drag and drop functionality
+      uploadArea.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadArea.classList.add("dragover");
+      });
+
+      uploadArea.addEventListener("dragleave", () => {
+        uploadArea.classList.remove("dragover");
+      });
+
+      uploadArea.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove("dragover");
+
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          fileInput.files = files;
+          handleImageSelect(files[0]);
+        }
+      });
+
+      // Video Drag and drop functionality
+      videoUploadArea.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        videoUploadArea.classList.add("dragover");
+      });
+
+      videoUploadArea.addEventListener("dragleave", () => {
+        videoUploadArea.classList.remove("dragover");
+      });
+
+      videoUploadArea.addEventListener("drop", (e) => {
+        e.preventDefault();
+        videoUploadArea.classList.remove("dragover");
+
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          videoInput.files = files;
+          handleVideoSelect(files[0]);
+        }
+      });
+
+      // File selection handlers
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files.length > 0) {
+          handleImageSelect(e.target.files[0]);
+        }
+      });
+
+      videoInput.addEventListener("change", (e) => {
+        if (e.target.files.length > 0) {
+          handleVideoSelect(e.target.files[0]);
+        }
+      });
+
+      function handleImageSelect(file) {
+        if (file && file.type.startsWith("image/")) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            previewImage.src = e.target.result;
+            previewArea.style.display = "block";
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+
+      function handleVideoSelect(file) {
+        if (file && file.type.startsWith("video/")) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            previewVideo.src = e.target.result;
+            videoPreviewArea.style.display = "block";
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+    </script>
+  </body>
+</html>
